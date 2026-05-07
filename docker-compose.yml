@@ -33,15 +33,16 @@ services:
       - asterisk-net
     restart: unless-stopped
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: asterisk-frontend
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: asterisk-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
     ports:
-      - "3000:3000"
+      - "8080:80"
     depends_on:
-      - asterisk
+      - postgres
     networks:
       - asterisk-net
     restart: unless-stopped
