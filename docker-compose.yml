@@ -1,0 +1,54 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: asterisk-postgres
+    environment:
+      POSTGRES_USER: asterisk
+      POSTGRES_PASSWORD: asterisk
+      POSTGRES_DB: asterisk
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - asterisk-net
+
+  asterisk:
+    image: andrius/asterisk:stable
+    container_name: asterisk-server
+    depends_on:
+      - postgres
+    ports:
+      - "5060:5060/udp"
+      - "5061:5061/tcp"
+      - "8088:8088/tcp"
+    volumes:
+      - ./configs:/etc/asterisk
+    environment:
+      ASTERISK_DB_HOST: postgres
+      ASTERISK_DB_USER: asterisk
+      ASTERISK_DB_PASS: asterisk
+      ASTERISK_DB_NAME: asterisk
+    networks:
+      - asterisk-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: asterisk-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - asterisk
+    networks:
+      - asterisk-net
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  asterisk-net:
+    driver: bridge
